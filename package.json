@@ -1,0 +1,15 @@
+{
+  "name": "battleflame",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BattleFlame (Trận Chiến Lửa) - a first-person shooter for the browser in hand-written WebGL, with bot squads, wave survival and capture-point skirmish.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1310">
+  <meta name="description" content="BattleFlame — Trận Chiến Lửa: a first-person shooter in the browser, hand-written WebGL, zero dependencies.">
+  <title>BattleFlame · Trận Chiến Lửa</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="view" aria-label="Khung cảnh trận đấu 3D"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" hidden>
+    <div class="vignette"></div>
+    <div class="burn"></div>
+    <div class="damage"></div>
+    <div class="compass"><div class="compass-strip"></div><i class="compass-tick"></i></div>
+    <div class="top"></div>
+    <div class="score-box"><small>Điểm</small><span class="score">0</span></div>
+    <canvas class="minimap" width="150" height="150" aria-hidden="true"></canvas>
+    <ol class="feed" aria-live="polite"></ol>
+    <div class="crosshair"><i></i><i></i><i></i><i></i></div>
+    <div class="hitmarker"><i></i><i></i><i></i><i></i></div>
+    <div class="banner" role="status"></div>
+    <div class="hint" role="status"></div>
+    <div class="vitals">
+      <div class="bar hp"><span class="lbl">✚</span><div class="track"><div class="hp-fill"></div></div><b class="hp-num">100</b></div>
+      <div class="bar ar"><span class="lbl">⛨</span><div class="track"><div class="ar-fill"></div></div><b class="ar-num">50</b></div>
+    </div>
+    <div class="arms">
+      <div class="weapon-name"></div>
+      <div class="ammo"><b class="ammo-mag">30</b><span class="ammo-res">/ 150</span></div>
+      <div class="reload-bar"><i></i></div>
+      <ul class="slots"></ul>
+    </div>
+    <div class="scoreboard"></div>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="touch" hidden>
+    <div class="stick"><div class="knob"></div></div>
+    <button type="button" data-btn="pause" class="tb pause" aria-label="Tạm dừng">❚❚</button>
+    <button type="button" data-btn="fire" class="tb fire" aria-label="Bắn">BẮN</button>
+    <button type="button" data-btn="jump" class="tb jump" aria-label="Nhảy">⤒</button>
+    <button type="button" data-btn="crouch" class="tb crouch" aria-label="Ngồi">⤓</button>
+    <button type="button" data-btn="reload" class="tb reload" aria-label="Nạp đạn">R</button>
+    <button type="button" data-btn="swap" class="tb swap" aria-label="Đổi vũ khí">⇄</button>
+    <button type="button" data-btn="nade" class="tb nade" aria-label="Ném lựu đạn">●</button>
+  </div>
+
+  <!-- Main menu -->
+  <section id="menu" class="screen">
+    <div class="menu-inner">
+      <header class="brand">
+        <h1><span class="flame">Battle</span>Flame</h1>
+        <p class="sub">Trận Chiến Lửa</p>
+        <p class="story">Năm 2091. Đàn robot nhặt phế liệu <b>Quân Tro</b> đã chiếm các trạm nhiên liệu của châu thổ.
+          Bạn là người của <b>Hộ Lửa</b>, biệt đội nhỏ được giao đem lửa trở về.</p>
+      </header>
+
+      <div class="cols">
+        <div class="col">
+          <h2>Chế độ</h2>
+          <div class="cards modes" role="radiogroup" aria-label="Chế độ chơi"></div>
+          <h2>Độ khó</h2>
+          <div class="seg difficulty" role="radiogroup" aria-label="Độ khó"></div>
+        </div>
+        <div class="col">
+          <h2>Chiến trường</h2>
+          <div class="cards arenas" role="radiogroup" aria-label="Chiến trường"></div>
+        </div>
+      </div>
+
+      <div class="go">
+        <label class="name">Tên gọi <input id="name" maxlength="16" autocomplete="off" spellcheck="false"></label>
+        <button type="button" id="start" class="btn primary">▶ Vào trận</button>
+        <button type="button" id="open-settings" class="btn">⚙ Cài đặt</button>
+        <button type="button" id="open-help" class="btn">⌨ Điều khiển</button>
+      </div>
+      <p class="records" id="records"></p>
+      <p class="device-note" id="device-note" hidden>📱 Bạn đang dùng màn hình cảm ứng: chơi được với cần điều khiển ảo, nhưng trải nghiệm tốt nhất là trên máy tính có chuột.</p>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="settings" class="screen dialog" hidden>
+    <div class="panel">
+      <h2>Cài đặt</h2>
+      <label>Độ nhạy chuột <output id="o-sens"></output><input type="range" id="s-sens" min="0.1" max="4" step="0.05"></label>
+      <label>Góc nhìn (FOV) <output id="o-fov"></output><input type="range" id="s-fov" min="60" max="110" step="1"></label>
+      <label>Âm lượng <output id="o-vol"></output><input type="range" id="s-vol" min="0" max="1" step="0.05"></label>
+      <label class="check"><input type="checkbox" id="s-invert"> Đảo trục dọc</label>
+      <label class="check"><input type="checkbox" id="s-low"> Đồ họa nhẹ (máy yếu, điện thoại)</label>
+      <div class="row"><button type="button" class="btn primary" id="close-settings">Xong</button></div>
+    </div>
+  </section>
+
+  <!-- Help -->
+  <section id="help" class="screen dialog" hidden>
+    <div class="panel">
+      <h2>Điều khiển</h2>
+      <dl class="keys" id="keys"></dl>
+      <h3>Vũ khí</h3>
+      <ul class="weapons" id="weapon-list"></ul>
+      <div class="row"><button type="button" class="btn primary" id="close-help">Đã hiểu</button></div>
+    </div>
+  </section>
+
+  <!-- Pause -->
+  <section id="pause" class="screen dialog" hidden>
+    <div class="panel">
+      <h2>Tạm dừng</h2>
+      <p class="muted" id="pause-info"></p>
+      <div class="row col">
+        <button type="button" class="btn primary" id="resume">▶ Tiếp tục</button>
+        <button type="button" class="btn" id="pause-settings">⚙ Cài đặt</button>
+        <button type="button" class="btn" id="quit">⟲ Về menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Result -->
+  <section id="result" class="screen dialog" hidden>
+    <div class="panel wide">
+      <h2 id="result-title"></h2>
+      <p class="stars" id="result-stars"></p>
+      <div class="stats" id="result-stats"></div>
+      <p class="badge" id="result-badge" hidden>🏆 Kỷ lục mới!</p>
+      <div class="row">
+        <button type="button" class="btn primary" id="again">⟳ Đánh lại</button>
+        <button type="button" class="btn" id="to-menu">Về menu</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="nogl" class="screen dialog" hidden>
+    <div class="panel">
+      <h2>Không mở được WebGL</h2>
+      <p>Trình duyệt hoặc card đồ họa của bạn đang tắt WebGL, nên BattleFlame không vẽ được thế giới 3D.
+        Hãy thử bật tăng tốc phần cứng, cập nhật trình duyệt, hoặc mở bằng Chrome, Edge, Firefox hay Safari mới.</p>
+    </div>
+  </section>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

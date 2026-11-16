@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bf-flame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd36b"/>
+      <stop offset="0.55" stop-color="#ff7a2a"/>
+      <stop offset="1" stop-color="#d8361a"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#1a1310"/>
+  <path d="M32 6c3 9 13 14 13 27a13 13 0 0 1-26 0c0-6 3-10 6-13 0 5 2 8 5 9-2-8 0-16 2-23z" fill="url(#bf-flame)"/>
+  <circle cx="32" cy="40" r="7" fill="none" stroke="#1a1310" stroke-width="2.5"/>
+  <path d="M32 29v6M32 45v6M21 40h6M37 40h6" stroke="#1a1310" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
