@@ -6,9 +6,10 @@ import { CAPTURE } from "../core/modes.js";
 import { CELL } from "../core/levels.js";
 import { esc, clock } from "../core/text.js";
 import { scoreboard } from "../core/game.js";
+import { icon } from "./icons.js";
 
 const $ = (root, sel) => root.querySelector(sel);
-const WEAPON_ICON = { rifle: "▬", shotgun: "▰", flamer: "🔥", grenade: "●", grunt: "▬", scout: "▬", brute: "▰" };
+const WEAPON_ICON = { rifle: "▬", shotgun: "▰", flamer: icon("flame", 14), grenade: "●", grunt: "▬", scout: "▬", brute: "▰" };
 
 export function createHud(root) {
   const el = {

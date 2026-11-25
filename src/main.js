@@ -11,11 +11,14 @@ import { bestOn, rankFor, recordResult } from "./core/save.js";
 import { cleanName, clock, esc } from "./core/text.js";
 import { createRenderer } from "./ui/gl.js";
 import { createFx } from "./ui/fx.js";
+import { mountIcons } from "./ui/icons.js";
 import { createHud } from "./ui/hud.js";
 import { BINDINGS, createInput } from "./ui/input.js";
 import { sfx, setVolume, unlock } from "./ui/audio.js";
 import { loadRecords, loadSettings, saveRecords, saveSettings } from "./ui/storage.js";
 import { viewmodelParts } from "./ui/viewmodel.js";
+
+mountIcons();
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -225,7 +228,7 @@ function showResult() {
     title.textContent = `Gục ngã ở đợt ${r.wave}`;
     title.className = r.wave >= 5 ? "win" : "lose";
   } else {
-    title.textContent = r.winner === "A" ? "Hộ Lửa chiến thắng!" : r.winner === "draw" ? "Hòa" : "Quân Tro đã thắng";
+    title.textContent = r.winner === "A" ? "Hộ Lửa chiến thắng" : r.winner === "draw" ? "Hòa" : "Quân Tro đã thắng";
     title.className = r.winner === "A" ? "win" : "lose";
   }
   $("result-stars").innerHTML = [0, 1, 2].map((i) => `<span class="${i < stars ? "" : "off"}">★</span>`).join("");

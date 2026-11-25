@@ -27,8 +27,8 @@
     <div class="banner" role="status"></div>
     <div class="hint" role="status"></div>
     <div class="vitals">
-      <div class="bar hp"><span class="lbl">✚</span><div class="track"><div class="hp-fill"></div></div><b class="hp-num">100</b></div>
-      <div class="bar ar"><span class="lbl">⛨</span><div class="track"><div class="ar-fill"></div></div><b class="ar-num">50</b></div>
+      <div class="bar hp"><span class="lbl" data-icon="heart"></span><div class="track"><div class="hp-fill"></div></div><b class="hp-num">100</b></div>
+      <div class="bar ar"><span class="lbl" data-icon="shield"></span><div class="track"><div class="ar-fill"></div></div><b class="ar-num">50</b></div>
     </div>
     <div class="arms">
       <div class="weapon-name"></div>
@@ -42,13 +42,13 @@
   <!-- Touch controls -->
   <div id="touch" hidden>
     <div class="stick"><div class="knob"></div></div>
-    <button type="button" data-btn="pause" class="tb pause" aria-label="Tạm dừng">❚❚</button>
-    <button type="button" data-btn="fire" class="tb fire" aria-label="Bắn">BẮN</button>
-    <button type="button" data-btn="jump" class="tb jump" aria-label="Nhảy">⤒</button>
-    <button type="button" data-btn="crouch" class="tb crouch" aria-label="Ngồi">⤓</button>
+    <button type="button" data-btn="pause" class="tb pause" aria-label="Tạm dừng"><span data-icon="pause" data-size="18"></span></button>
+    <button type="button" data-btn="fire" class="tb fire" aria-label="Bắn">Bắn</button>
+    <button type="button" data-btn="jump" class="tb jump" aria-label="Nhảy"><span data-icon="jump" data-size="18"></span></button>
+    <button type="button" data-btn="crouch" class="tb crouch" aria-label="Ngồi"><span data-icon="crouch" data-size="18"></span></button>
     <button type="button" data-btn="reload" class="tb reload" aria-label="Nạp đạn">R</button>
-    <button type="button" data-btn="swap" class="tb swap" aria-label="Đổi vũ khí">⇄</button>
-    <button type="button" data-btn="nade" class="tb nade" aria-label="Ném lựu đạn">●</button>
+    <button type="button" data-btn="swap" class="tb swap" aria-label="Đổi vũ khí"><span data-icon="swap" data-size="18"></span></button>
+    <button type="button" data-btn="nade" class="tb nade" aria-label="Ném lựu đạn"><span data-icon="bomb" data-size="18"></span></button>
   </div>
 
   <!-- Main menu -->
@@ -76,12 +76,12 @@
 
       <div class="go">
         <label class="name">Tên gọi <input id="name" maxlength="16" autocomplete="off" spellcheck="false"></label>
-        <button type="button" id="start" class="btn primary">▶ Vào trận</button>
-        <button type="button" id="open-settings" class="btn">⚙ Cài đặt</button>
-        <button type="button" id="open-help" class="btn">⌨ Điều khiển</button>
+        <button type="button" id="start" class="btn primary"><span data-icon="play"></span>Vào trận</button>
+        <button type="button" id="open-settings" class="btn"><span data-icon="sliders"></span>Cài đặt</button>
+        <button type="button" id="open-help" class="btn"><span data-icon="keyboard"></span>Điều khiển</button>
       </div>
       <p class="records" id="records"></p>
-      <p class="device-note" id="device-note" hidden>📱 Bạn đang dùng màn hình cảm ứng: chơi được với cần điều khiển ảo, nhưng trải nghiệm tốt nhất là trên máy tính có chuột.</p>
+      <p class="device-note" id="device-note" hidden><span data-icon="phone"></span>Bạn đang dùng màn hình cảm ứng: chơi được với cần điều khiển ảo, nhưng trải nghiệm tốt nhất là trên máy tính có chuột.</p>
     </div>
   </section>
 
@@ -115,9 +115,9 @@
       <h2>Tạm dừng</h2>
       <p class="muted" id="pause-info"></p>
       <div class="row col">
-        <button type="button" class="btn primary" id="resume">▶ Tiếp tục</button>
-        <button type="button" class="btn" id="pause-settings">⚙ Cài đặt</button>
-        <button type="button" class="btn" id="quit">⟲ Về menu</button>
+        <button type="button" class="btn primary" id="resume"><span data-icon="play"></span>Tiếp tục</button>
+        <button type="button" class="btn" id="pause-settings"><span data-icon="sliders"></span>Cài đặt</button>
+        <button type="button" class="btn" id="quit"><span data-icon="back"></span>Về menu</button>
       </div>
     </div>
   </section>
@@ -128,9 +128,9 @@
       <h2 id="result-title"></h2>
       <p class="stars" id="result-stars"></p>
       <div class="stats" id="result-stats"></div>
-      <p class="badge" id="result-badge" hidden>🏆 Kỷ lục mới!</p>
+      <p class="badge" id="result-badge" hidden><span data-icon="trophy"></span>Kỷ lục mới</p>
       <div class="row">
-        <button type="button" class="btn primary" id="again">⟳ Đánh lại</button>
+        <button type="button" class="btn primary" id="again"><span data-icon="rotate"></span>Đánh lại</button>
         <button type="button" class="btn" id="to-menu">Về menu</button>
       </div>
     </div>
