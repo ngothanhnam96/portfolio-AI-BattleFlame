@@ -104,3 +104,11 @@ long sight lines.
 - **Damage:** red arcs point to where the damage came from. A red vignette grows as health falls, and a fire glow shows while you are burning.
 - **Minimap:** turns with you and shows walls, points and allies. An enemy appears only for 1.5 s after it fires.
 - **Touch:** the left part of the screen is a floating move stick and the right part drags the view. Buttons cover fire, jump, crouch (toggle), reload, swap, grenade and pause.
+
+## The after-action card
+
+The result screen is the last thing a run says, so it is read back rather than printed. Earned
+stars stamp in one at a time with a rising chime, the stat tiles rise in sequence, every number
+rolls up from zero on an ease-out (score with its thousands separator, accuracy as a percent,
+time as a clock), and a new personal record lands last, after the numbers have settled, so it
+is not lost in the noise. Under `prefers-reduced-motion` the card is simply there, finished.

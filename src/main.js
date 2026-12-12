@@ -231,21 +231,51 @@ function showResult() {
     title.textContent = r.winner === "A" ? "Hộ Lửa chiến thắng" : r.winner === "draw" ? "Hòa" : "Quân Tro đã thắng";
     title.className = r.winner === "A" ? "win" : "lose";
   }
-  $("result-stars").innerHTML = [0, 1, 2].map((i) => `<span class="${i < stars ? "" : "off"}">★</span>`).join("");
+  $("result-stars").innerHTML = [0, 1, 2].map((i) => `<span class="${i < stars ? "lit" : "off"}" style="--i:${i}">★</span>`).join("");
+  // [label, text, number to roll to, format]
   const cells = [
-    ["Điểm", r.score.toLocaleString("vi-VN")],
-    r.mode === "waves" ? ["Đợt đã qua", r.cleared] : ["Tỉ số", `${r.tickets.A} – ${r.tickets.B}`],
-    ["Hạ gục", r.kills], ["Bị hạ", r.deaths],
-    ["Chính xác", `${Math.round(r.accuracy * 100)}%`], ["Headshot", r.headshots],
+    ["Điểm", r.score.toLocaleString("vi-VN"), r.score, "num"],
+    r.mode === "waves" ? ["Đợt đã qua", r.cleared, r.cleared] : ["Tỉ số", `${r.tickets.A} – ${r.tickets.B}`],
+    ["Hạ gục", r.kills, r.kills], ["Bị hạ", r.deaths, r.deaths],
+    ["Chính xác", `${Math.round(r.accuracy * 100)}%`, Math.round(r.accuracy * 100), "pct"],
+    ["Headshot", r.headshots, r.headshots],
   ];
-  if (r.mode === "skirmish") cells.push(["Cứ điểm chiếm", r.captures]);
-  cells.push(["Thời gian", clock(r.time)]);
-  $("result-stats").innerHTML = cells.map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("");
+  if (r.mode === "skirmish") cells.push(["Cứ điểm chiếm", r.captures, r.captures]);
+  cells.push(["Thời gian", clock(r.time), r.time, "clock"]);
+  $("result-stats").innerHTML = cells.map(([k, v, n, fmt], i) => {
+    const roll = typeof n === "number" && n > 0 ? ` data-count="${n}"${fmt ? ` data-fmt="${fmt}"` : ""}` : "";
+    return `<div class="tile" style="--i:${i}"><small>${esc(k)}</small><b${roll}>${esc(v)}</b></div>`;
+  }).join("");
   $("result-badge").hidden = !best;
+  $("result-badge").classList.remove("stamp");
+  if (best) { void $("result-badge").offsetWidth; $("result-badge").classList.add("stamp"); }
   $("hud").hidden = true;
   $("touch").hidden = true;
   $("result").hidden = false;
+  settleResult($("result"), stars);
   $("again").focus();
+}
+
+// The card arrives rather than appearing: stars chime in one by one and every number
+// rolls up from zero, so the run is read back to the player instead of printed at them.
+function settleResult(root, stars) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for (let i = 0; i < stars; i++) setTimeout(() => sfx.star(i), 220 + i * 260);
+  const fmt = (v, f) => (f === "clock" ? clock(v) : f === "pct" ? `${Math.round(v)}%` : f === "num" ? Math.round(v).toLocaleString("vi-VN") : String(Math.round(v)));
+  for (const b of root.querySelectorAll("b[data-count]")) {
+    const to = Number(b.dataset.count);
+    const f = b.dataset.fmt || "";
+    if (reduced || !Number.isFinite(to)) continue;
+    const delay = 320 + Number(b.closest(".tile")?.style.getPropertyValue("--i") || 0) * 70;
+    b.textContent = fmt(0, f);
+    const t0 = performance.now() + delay;
+    const tick = (now) => {
+      const k = Math.min(1, Math.max(0, (now - t0) / 780));
+      b.textContent = fmt(to * (1 - (1 - k) ** 3), f);
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
 }
 
 // ---- events -> sound, fx, HUD -------------------------------------------------------------

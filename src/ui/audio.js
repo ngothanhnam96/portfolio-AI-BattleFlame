@@ -144,6 +144,16 @@ export const sfx = {
     tone({ f0: 110, f1: 112, dur: 0.9, gain: 0.25, type: "sawtooth" });
     tone({ f0: 165, f1: 166, dur: 0.9, gain: 0.15, type: "sawtooth" });
   },
+  star(n = 0) {
+    if (!ready()) return;
+    const f = 659 * 2 ** (Math.min(3, n) * 2 / 12);
+    tone({ f0: f, f1: f * 1.5, dur: 0.5, gain: 0.16, type: "triangle" });
+    tone({ f0: f * 2, dur: 0.3, gain: 0.07, type: "sine", at: 0.02 });
+  },
+  tally() {
+    if (!ready()) return;
+    tone({ f0: 880, dur: 0.03, gain: 0.05, type: "square" });
+  },
   ui() {
     if (!ready()) return;
     tone({ f0: 700, dur: 0.04, gain: 0.08, type: "square" });
