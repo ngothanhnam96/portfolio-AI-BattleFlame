@@ -28,6 +28,7 @@ uniform sampler2D uTex; uniform float uUseTex; uniform vec4 uTint; uniform vec3 
 uniform vec3 uFog; uniform vec2 uFogRange; uniform vec3 uSun; uniform vec3 uSunColor;
 uniform vec3 uSky; uniform vec3 uGround; uniform float uAO;
 uniform vec3 uPointPos; uniform vec3 uPointColor; uniform float uPointRadius;
+uniform vec3 uEye;
 varying vec3 vN; varying vec3 vW; varying vec2 vUv; varying vec3 vC; varying float vDepth;
 void main() {
   vec3 n = normalize(vN);
@@ -40,8 +41,38 @@ void main() {
   light += uPointColor * (max(dot(n, d / dl), 0.0) * 0.7 + 0.3) * pow(clamp(1.0 - dl / uPointRadius, 0.0, 1.0), 2.0);
   float ao = mix(1.0, mix(0.55, 1.0, clamp(vW.y / 1.4, 0.0, 1.0)), uAO);
   vec3 col = base * light * ao + uEmissive;
+  // a broad sheen along the sun, so metal and pipes are not flat matte
+  vec3 v = normalize(uEye - vW);
+  float spec = pow(max(dot(normalize(uSun + v), n), 0.0), 26.0);
+  col += uSunColor * spec * 0.3 * sun;
   float f = clamp((vDepth - uFogRange.x) / (uFogRange.y - uFogRange.x), 0.0, 1.0);
+  f = pow(f, 1.4);
+  // the haze lies on the ground: what stands above it keeps more of its colour
+  f *= mix(1.0, 0.34, clamp((vW.y - 2.0) / 12.0, 0.0, 1.0));
   gl_FragColor = vec4(mix(col, uFog, f * f * (3.0 - 2.0 * f)), uTint.a);
+}`;
+
+// The sky: one triangle over the whole screen, shaded by the direction each
+// pixel looks in. No geometry, no texture — a gradient from haze at the horizon
+// to open sky overhead, with the sun burning through where you look at it.
+const SKY_VS = `
+attribute vec2 aPos;
+varying vec2 vP;
+void main() { vP = aPos; gl_Position = vec4(aPos, 0.9999, 1.0); }`;
+
+const SKY_FS = `
+precision mediump float;
+uniform vec3 uFwd; uniform vec3 uRight; uniform vec3 uUp;
+uniform vec2 uTan;
+uniform vec3 uSky; uniform vec3 uFog; uniform vec3 uSunColor; uniform vec3 uSun;
+varying vec2 vP;
+void main() {
+  vec3 dir = normalize(uFwd + uRight * (vP.x * uTan.x) + uUp * (vP.y * uTan.y));
+  float up = clamp(dir.y, 0.0, 1.0);
+  vec3 col = mix(uFog, uSky, pow(up, 0.55));
+  float s = max(dot(dir, uSun), 0.0);
+  col += uSunColor * (pow(s, 220.0) * 0.9 + pow(s, 8.0) * 0.16);
+  gl_FragColor = vec4(col, 1.0);
 }`;
 
 const FX_VS = `
@@ -215,6 +246,10 @@ export function createRenderer(canvas, { quality = "high" } = {}) {
   gl.getExtension("OES_element_index_uint");
   const lit = compile(gl, LIT_VS, LIT_FS);
   const fx = compile(gl, FX_VS, FX_FS);
+  const sky = compile(gl, SKY_VS, SKY_FS);
+  const skyBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const tex = makeTextures(gl);
 
   const cube = new MeshBuilder();
@@ -355,7 +390,28 @@ export function createRenderer(canvas, { quality = "high" } = {}) {
     fxData.length = 0;
   }
 
-  function setLitFrame(view, proj, light, sun) {
+  /** The sky, behind everything: one triangle, no depth write. */
+  function drawSky(fwd, right, up, tan, sun) {
+    gl.useProgram(sky.prog);
+    gl.uniform3fv(sky.uFwd, fwd);
+    gl.uniform3fv(sky.uRight, right);
+    gl.uniform3fv(sky.uUp, up);
+    gl.uniform2fv(sky.uTan, tan);
+    gl.uniform3fv(sky.uSky, palette.sky);
+    gl.uniform3fv(sky.uFog, palette.fog);
+    gl.uniform3fv(sky.uSunColor, palette.sun);
+    gl.uniform3fv(sky.uSun, sun);
+    onlyAttribs([sky.aPos]);
+    gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
+    gl.vertexAttribPointer(sky.aPos, 2, gl.FLOAT, false, 8, 0);
+    gl.depthMask(false);
+    gl.disable(gl.DEPTH_TEST);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+  }
+
+  function setLitFrame(view, proj, light, sun, eye = [0, 0, 0]) {
     gl.useProgram(lit.prog);
     gl.uniformMatrix4fv(lit.uProj, false, proj);
     gl.uniformMatrix4fv(lit.uView, false, view);
@@ -368,6 +424,7 @@ export function createRenderer(canvas, { quality = "high" } = {}) {
     gl.uniform3fv(lit.uPointPos, light.pos);
     gl.uniform3fv(lit.uPointColor, light.color);
     gl.uniform1f(lit.uPointRadius, light.radius);
+    gl.uniform3fv(lit.uEye, eye);
     gl.uniform1i(lit.uTex, 0);
     gl.activeTexture(gl.TEXTURE0);
   }
@@ -394,7 +451,10 @@ export function createRenderer(canvas, { quality = "high" } = {}) {
 
     const sun = [0.45, 0.8, 0.35].map((v, _, a) => v / Math.hypot(...a));
     const light = frame.light ?? { pos: [0, -100, 0], color: [0, 0, 0], radius: 1 };
-    setLitFrame(view, proj, light, sun);
+    const fwd = [-inv[8], -inv[9], -inv[10]];
+    const tanY = Math.tan(verticalFov(fov, aspect) / 2);
+    drawSky(fwd, right, up, [tanY * aspect, tanY], sun);
+    setLitFrame(view, proj, light, sun, eye);
     const I = identity();
     for (const { name, mesh } of levelMeshes) draw(mesh, I, { texture: tex[name], ao: name === "floor" ? 0 : 1 });
 
@@ -460,7 +520,7 @@ export function createRenderer(canvas, { quality = "high" } = {}) {
         view[1] * sun[0] + view[5] * sun[1] + view[9] * sun[2],
         view[2] * sun[0] + view[6] * sun[1] + view[10] * sun[2],
       ];
-      setLitFrame(identity(), vproj, { pos: [0.2, -0.1, -1.0], color: frame.viewmodel.flash ? [1.6, 1.0, 0.4] : [0, 0, 0], radius: 2 }, camSun);
+      setLitFrame(identity(), vproj, { pos: [0.2, -0.1, -1.0], color: frame.viewmodel.flash ? [1.6, 1.0, 0.4] : [0, 0, 0], radius: 2 }, camSun, [0, 0, 0]);
       gl.uniform2fv(lit.uFogRange, [100, 200]);
       for (const part of frame.viewmodel.parts) draw(cubeMesh, part.model, { tint: part.tint, emissive: part.emissive ?? [0, 0, 0], texture: part.tex ? tex[part.tex] : null });
     }

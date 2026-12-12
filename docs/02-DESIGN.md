@@ -57,6 +57,15 @@ eye (1.05 m) is hidden from the threat.
 ## Renderer (`gl.js`)
 
 - **Lit shader:** hemisphere ambient, a sun, one dynamic point light (muzzle flash, flamer or explosion), fake ambient occlusion at the foot of walls, distance fog, and an optional texture.
+- **Sky shader:** one triangle over the whole screen with no geometry behind it. Each pixel is
+  shaded by the direction it looks in: haze at the horizon lifting to open sky overhead, with
+  the sun burning through where you look straight at it. It replaces a flat clear in the fog
+  colour, which made every arena end in the same wall of paint.
+- **Height fog:** the haze lies on the ground. What stands more than two metres up keeps a
+  third of its colour, so chimneys, cranes and container stacks read above the murk instead of
+  dissolving into it at the same rate as the floor.
+- **Sun sheen:** a broad specular highlight along the sun direction, gated by the same term as
+  the diffuse light, so steel and pipes catch the light instead of reading as matte paper.
 - **Particle shader:** soft round sprites and thin camera-facing tracer quads, drawn with alpha blending for smoke and additive blending for fire and sparks.
 - **Static meshes:** one per texture (concrete, container steel, crate, floor). A wall face that a taller or equal neighbour hides is never emitted. Distant scenery is added outside the walls: refinery tanks and chimneys, harbour cranes and container stacks, ridge rocks.
 - **Robots:** about ten scaled unit cubes each, with glowing team visors. Legs swing with speed, the gun arm follows the aim pitch, robots flash white when hit and flicker while burning, and they topple when killed.
