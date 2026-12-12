@@ -51,6 +51,29 @@ export function createFx({ max = 900 } = {}) {
     burn(pos) {
       add({ pos: [pos[0] + spread(0.3), pos[1] + rnd() * 1.4, pos[2] + spread(0.3)], vel: [0, 1.6, 0], life: 0.4, size: 0.18, grow: 0.5, color: [1, 0.5, 0.12, 0.6] });
     },
+    /**
+     * A robot coming apart. Not an explosion — a machine losing its argument with
+     * gravity: a flash of its own visor light, hot bits off the frame, heavy dark
+     * chunks that bounce, a ring of dust pushed out along the floor, and smoke
+     * that stands up for a second afterwards.
+     */
+    wreck(pos, color = [1, 0.6, 0.2]) {
+      const base = [pos[0], pos[1] + 1.1, pos[2]];
+      flashLight(base, color.map((v) => v * 2.2), 8, 0.22);
+      for (let i = 0; i < 16; i++) {
+        add({ pos: [...base], vel: [spread(5), rnd() * 5, spread(5)], life: 0.3 + rnd() * 0.25, size: 0.05, color: [color[0], color[1], color[2], 1], gravity: 10 });
+      }
+      for (let i = 0; i < 9; i++) {
+        add({ pos: [base[0] + spread(0.3), base[1] + spread(0.6), base[2] + spread(0.3)], vel: [spread(3.4), 1.5 + rnd() * 3.5, spread(3.4)], life: 1.1 + rnd() * 0.5, size: 0.1 + rnd() * 0.08, color: [0.22, 0.21, 0.2, 1], gravity: 11, drag: 0.4, additive: false });
+      }
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        add({ pos: [pos[0], 0.08, pos[2]], vel: [Math.cos(a) * (2.6 + rnd()), 0.5 + rnd() * 0.5, Math.sin(a) * (2.6 + rnd())], life: 0.6 + rnd() * 0.3, size: 0.16, grow: 0.9, drag: 2.2, color: [0.42, 0.39, 0.35, 0.4], additive: false });
+      }
+      for (let i = 0; i < 6; i++) {
+        add({ pos: [base[0] + spread(0.25), base[1] + rnd() * 0.6, base[2] + spread(0.25)], vel: [spread(0.4), 1.1 + rnd(), spread(0.4)], life: 1.3 + rnd() * 0.6, size: 0.34, grow: 0.9, drag: 0.9, color: [0.2, 0.19, 0.18, 0.5], additive: false });
+      }
+    },
     explosion(pos) {
       for (let i = 0; i < 26; i++) {
         add({ pos: [...pos], vel: [spread(7), rnd() * 6, spread(7)], life: 0.5 + rnd() * 0.3, size: 0.4, grow: 2, drag: 3, color: [1, 0.55 + rnd() * 0.3, 0.15, 0.7] });

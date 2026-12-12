@@ -308,7 +308,13 @@ function handleEvents(now) {
         break;
       }
       case "kill":
-        if (e.bot) fx.sparks([e.pos[0], e.pos[1] + 1.2, e.pos[2]], 14, [1, 0.6, 0.2, 1]);
+        if (e.bot) {
+          fx.sparks([e.pos[0], e.pos[1] + 1.2, e.pos[2]], 14, [1, 0.6, 0.2, 1]);
+          fx.wreck(e.pos, e.victimTeam === "A" ? [0.3, 0.8, 1] : [1, 0.55, 0.18]);
+          // a kill you are standing next to is felt, one across the yard is not
+          const far = dist(e.pos, eye);
+          cam.shake = Math.min(1, cam.shake + Math.max(0, 0.34 - far / 60));
+        }
         if (e.victim === p.name && e.victimTeam === "A" && game.mode === "skirmish") hud.banner("Bạn đã gục ngã", `Hồi sinh sau ${CAPTURE.respawn} giây`, now, CAPTURE.respawn);
         break;
       case "explosion": {

@@ -73,6 +73,22 @@ eye (1.05 m) is hidden from the threat.
 - **FOV:** the setting is horizontal and converted to a vertical angle for the screen's shape. Portrait phones keep it as a vertical angle so the view does not get too tall.
 - **Attribute slots:** each program enables exactly the attribute slots it reads. A leftover slot would point at a short buffer and make draws fail silently; this happened during development.
 
+## The kill
+
+A robot going down is the moment the whole loop pays off, so it is built out of five things
+that arrive at once rather than one puff of fire:
+
+- A short flash light a metre above the body, so the floor and the nearest wall are lit by the
+  death instead of only the particles being lit.
+- Hot sparks in the victim's own visor colour, so you can tell at a glance whose machine broke.
+- Nine heavy dark chunks that bounce once and settle: debris with weight, not glitter.
+- A low ring of dust thrown out along the ground where the body hit.
+- Six slow smoke puffs that rise and widen, which is what you still see a second later when you
+  turn back to look at the yard.
+
+Camera shake is scaled by distance, so a kill at your feet is felt and one across the arena is
+not. Everything here is particles and one light, so it costs nothing when it is far away.
+
 ## Arenas (`levels.js`)
 
 Character grids, one character per cell: `#` wall, `C` stack, `c` crate, `S`/`E` spawns,
