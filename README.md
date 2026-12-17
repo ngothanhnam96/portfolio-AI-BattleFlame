@@ -1,4 +1,18 @@
-# 🔥 BattleFlame — Trận Chiến Lửa
+<p align="center">
+  <img src="docs/banner.svg" alt="BattleFlame" width="100%">
+</p>
+
+<p align="center">
+  <b>A top-down robot battle game: wave survival, capture and more, with three difficulty levels.</b>
+</p>
+
+<p align="center">
+  <img alt="dependencies" src="https://img.shields.io/badge/dependencies-0-3f9a2f?style=flat-square"> <img alt="tests" src="https://img.shields.io/badge/tests-74%20passing-3f9a2f?style=flat-square"> <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-ES%20modules-f6c445?style=flat-square">
+</p>
+
+<p align="center">
+  <img src="docs/screens/title.png" alt="Choosing a mode, a battlefield and a difficulty" width="88%">
+</p>
 
 A first-person shooter for the browser, written from scratch. The year is 2091: a swarm of
 scrap-salvage robots, the **Quân Tro** (Ash Legion), has taken the fuel stations of the Mekong
@@ -8,6 +22,14 @@ back.
 Zero dependencies and no build step. The 3D is hand-written WebGL: no three.js, no image or
 model files. Every wall, crate, robot and weapon is built from code. The textures are painted
 on a canvas at start-up and the sound is synthesised with WebAudio.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screens/title.png" alt="Mode and map"><br><b>Mode and map</b><br><sub>Wave survival, capture and more, on several maps.</sub></td>
+  </tr>
+</table>
 
 ## The game
 
